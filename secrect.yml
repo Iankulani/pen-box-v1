@@ -1,0 +1,373 @@
+# ============================================================================
+# pen-Box-v1 Secrets Configuration
+# ============================================================================
+# WARNING: This file contains sensitive configuration references.
+# DO NOT commit actual secrets to version control!
+# 
+# Use GitLab CI/CD variables or environment variables for actual values.
+# This file documents the required secrets and provides placeholder values.
+# ============================================================================
+
+# ============================================================================
+# Application Secrets
+# ============================================================================
+app:
+  name: "pen-Box-v1"
+  version: "1.0.0"
+  environment: "development"  # development, staging, production
+  
+  # Security
+  secret_key: "${PENBOX_SECRET_KEY}"
+  jwt_secret: "${PENBOX_JWT_SECRET}"
+  encryption_key: "${PENBOX_ENCRYPTION_KEY}"
+  
+  # Session
+  session_timeout: 3600  # seconds
+
+# ============================================================================
+# API Keys - Threat Intelligence
+# ============================================================================
+api_keys:
+  # AbuseIPDB - https://www.abuseipdb.com/
+  abuseipdb:
+    api_key: "${ABUSEIPDB_API_KEY}"
+    endpoint: "https://api.abuseipdb.com/api/v2"
+    max_requests_per_day: 1000
+  
+  # VirusTotal - https://www.virustotal.com/
+  virustotal:
+    api_key: "${VIRUSTOTAL_API_KEY}"
+    endpoint: "https://www.virustotal.com/api/v3"
+    max_requests_per_minute: 4
+  
+  # Shodan - https://www.shodan.io/
+  shodan:
+    api_key: "${SHODAN_API_KEY}"
+    endpoint: "https://api.shodan.io"
+    max_requests_per_month: 100
+
+# ============================================================================
+# Messaging Platform Integration
+# ============================================================================
+platforms:
+  # Discord
+  discord:
+    enabled: false
+    token: "${DISCORD_TOKEN}"
+    channel_id: "${DISCORD_CHANNEL_ID}"
+    admin_role: "Admin"
+    guild_id: "${DISCORD_GUILD_ID}"
+    # Webhook for notifications
+    webhook_url: "${DISCORD_WEBHOOK_URL}"
+  
+  # Telegram
+  telegram:
+    enabled: false
+    token: "${TELEGRAM_BOT_TOKEN}"
+    chat_id: "${TELEGRAM_CHAT_ID}"
+    allowed_users: []
+    # Optional: group chat
+    group_chat_id: "${TELEGRAM_GROUP_CHAT_ID}"
+  
+  # Slack
+  slack:
+    enabled: false
+    token: "${SLACK_BOT_TOKEN}"
+    channel: "#security-alerts"
+    signing_secret: "${SLACK_SIGNING_SECRET}"
+    # For notifications
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+  
+  # Google Chat
+  google_chat:
+    enabled: false
+    credentials_file: "${GOOGLE_CHAT_CREDENTIALS_FILE}"
+    space_id: "${GOOGLE_CHAT_SPACE_ID}"
+    # Service account JSON content
+    service_account_info: "${GOOGLE_CHAT_SERVICE_ACCOUNT}"
+
+# ============================================================================
+# Web Application
+# ============================================================================
+webapp:
+  enabled: false
+  host: "0.0.0.0"
+  port: 8080
+  debug: false
+  # Security
+  cors_origins: ["http://localhost:8080", "https://yourdomain.com"]
+  rate_limit:
+    enabled: true
+    max_requests: 100
+    window_seconds: 60
+  # Authentication
+  auth:
+    enabled: true
+    username: "${WEBAPP_USERNAME}"
+    password: "${WEBAPP_PASSWORD}"
+    api_key: "${WEBAPP_API_KEY}"
+
+# ============================================================================
+# Database
+# ============================================================================
+database:
+  type: "sqlite"
+  path: ".penbox/penbox.db"
+  # For production, use PostgreSQL or MySQL
+  # postgresql:
+  #   host: "${DB_HOST}"
+  #   port: 5432
+  #   name: "${DB_NAME}"
+  #   user: "${DB_USER}"
+  #   password: "${DB_PASSWORD}"
+  #   ssl_mode: "require"
+  
+  # Backup
+  backup:
+    enabled: true
+    schedule: "0 2 * * *"  # Daily at 2 AM
+    retention_days: 30
+
+# ============================================================================
+# Logging
+# ============================================================================
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: ".penbox/penbox.log"
+  max_size_mb: 100
+  backup_count: 5
+  format: "%(asctime)s - PEN-BOX - %(levelname)s - %(message)s"
+
+# ============================================================================
+# Notifications
+# ============================================================================
+notifications:
+  email:
+    enabled: false
+    smtp_host: "${SMTP_HOST}"
+    smtp_port: 587
+    smtp_user: "${SMTP_USER}"
+    smtp_password: "${SMTP_PASSWORD}"
+    from_address: "penbox@example.com"
+    to_addresses: ["security@example.com"]
+    # Send on events
+    events:
+      - "critical_vulnerability"
+      - "ip_blocked"
+      - "scan_completed"
+  
+  webhook:
+    enabled: false
+    url: "${NOTIFICATION_WEBHOOK_URL}"
+    method: "POST"
+    headers:
+      Content-Type: "application/json"
+      Authorization: "Bearer ${NOTIFICATION_WEBHOOK_TOKEN}"
+
+# ============================================================================
+# Scan Configuration
+# ============================================================================
+scans:
+  default_type: "quick"
+  timeout: 30
+  max_threads: 100
+  rate_limit: 1000  # packets per second
+  port_range: "1-1024"
+  
+  # Stealth mode
+  stealth:
+    enabled: false
+    fragment_packets: true
+    random_delay_ms: 100
+    source_port_random: true
+  
+  # Scheduling
+  schedules:
+    - name: "daily_scan"
+      target: "192.168.1.0/24"
+      scan_type: "quick"
+      interval: "daily"
+      time: "02:00"
+      enabled: false
+    - name: "weekly_full_scan"
+      target: "192.168.1.0/24"
+      scan_type: "full"
+      interval: "weekly"
+      day: "sunday"
+      time: "03:00"
+      enabled: false
+
+# ============================================================================
+# Risk Thresholds
+# ============================================================================
+risk_thresholds:
+  auto_block_score: 70  # Auto-block IPs with risk score >= 70
+  alert_score: 40       # Create alert for risk score >= 40
+  critical_score: 80    # Critical alert threshold
+  
+  # Severity mapping
+  severity_scores:
+    critical: 90
+    high: 70
+    medium: 45
+    low: 20
+    info: 5
+
+# ============================================================================
+# Security Policies
+# ============================================================================
+security:
+  # Auto-blocking
+  auto_block:
+    enabled: true
+    duration_hours: 24  # Block for 24 hours
+    max_blocks_per_ip: 3
+  
+  # Rate limiting
+  rate_limit:
+    scans_per_hour: 100
+    scans_per_day: 500
+    blocks_per_hour: 50
+  
+  # Data retention
+  retention:
+    scan_results_days: 90
+    logs_days: 30
+    blocked_ips_days: 365
+    alerts_days: 90
+  
+  # Encryption
+  encryption:
+    enabled: true
+    algorithm: "AES-256-GCM"
+    key_rotation_days: 90
+
+# ============================================================================
+# Compliance
+# ============================================================================
+compliance:
+  standards:
+    - "SOC2"
+    - "GDPR"
+    - "HIPAA"
+  
+  # Audit logging
+  audit:
+    enabled: true
+    log_all_commands: true
+    log_user_actions: true
+    retention_days: 365
+
+# ============================================================================
+# Development / Debug
+# ============================================================================
+debug:
+  enabled: false
+  verbose_logging: false
+  mock_threat_intel: false
+  skip_network_checks: false
+  dump_results: false
+
+# ============================================================================
+# CI/CD Secrets (for GitLab CI/CD variables)
+# ============================================================================
+# These should be configured in GitLab > Settings > CI/CD > Variables
+# and marked as "Masked" and "Protected"
+ci:
+  docker_registry:
+    user: "${CI_REGISTRY_USER}"
+    password: "${CI_REGISTRY_PASSWORD}"
+    url: "${CI_REGISTRY}"
+  
+  # GitLab Deploy Token
+  deploy_token:
+    username: "${CI_DEPLOY_USER}"
+    password: "${CI_DEPLOY_PASSWORD}"
+  
+  # SSH keys for deployment
+  ssh:
+    private_key: "${DEPLOY_SSH_PRIVATE_KEY}"
+    public_key: "${DEPLOY_SSH_PUBLIC_KEY}"
+    known_hosts: "${DEPLOY_SSH_KNOWN_HOSTS}"
+
+# ============================================================================
+# Environment Variables Reference
+# ============================================================================
+# All environment variables referenced in this file:
+#
+# Application:
+#   PENBOX_SECRET_KEY          - Application secret key
+#   PENBOX_JWT_SECRET          - JWT signing secret
+#   PENBOX_ENCRYPTION_KEY      - Encryption key
+#
+# API Keys:
+#   ABUSEIPDB_API_KEY          - AbuseIPDB API key
+#   VIRUSTOTAL_API_KEY         - VirusTotal API key
+#   SHODAN_API_KEY             - Shodan API key
+#
+# Discord:
+#   DISCORD_TOKEN              - Discord bot token
+#   DISCORD_CHANNEL_ID         - Discord channel ID
+#   DISCORD_GUILD_ID           - Discord server ID
+#   DISCORD_WEBHOOK_URL        - Discord webhook URL
+#
+# Telegram:
+#   TELEGRAM_BOT_TOKEN         - Telegram bot token
+#   TELEGRAM_CHAT_ID           - Telegram chat ID
+#   TELEGRAM_GROUP_CHAT_ID     - Telegram group chat ID
+#
+# Slack:
+#   SLACK_BOT_TOKEN            - Slack bot token
+#   SLACK_SIGNING_SECRET       - Slack signing secret
+#   SLACK_WEBHOOK_URL          - Slack webhook URL
+#
+# Google Chat:
+#   GOOGLE_CHAT_CREDENTIALS_FILE - Path to credentials JSON
+#   GOOGLE_CHAT_SPACE_ID       - Google Chat space ID
+#   GOOGLE_CHAT_SERVICE_ACCOUNT - Service account JSON
+#
+# Web App:
+#   WEBAPP_USERNAME            - Web app username
+#   WEBAPP_PASSWORD            - Web app password
+#   WEBAPP_API_KEY             - Web app API key
+#
+# Database:
+#   DB_HOST                    - Database host
+#   DB_NAME                    - Database name
+#   DB_USER                    - Database user
+#   DB_PASSWORD                - Database password
+#
+# Notifications:
+#   SMTP_HOST                  - SMTP server host
+#   SMTP_USER                  - SMTP username
+#   SMTP_PASSWORD              - SMTP password
+#   NOTIFICATION_WEBHOOK_URL   - Webhook URL
+#   NOTIFICATION_WEBHOOK_TOKEN - Webhook token
+#
+# CI/CD:
+#   CI_REGISTRY_USER           - Docker registry user
+#   CI_REGISTRY_PASSWORD       - Docker registry password
+#   CI_REGISTRY                - Docker registry URL
+#   CI_DEPLOY_USER             - Deploy token username
+#   CI_DEPLOY_PASSWORD         - Deploy token password
+#   DEPLOY_SSH_PRIVATE_KEY     - SSH private key
+#   DEPLOY_SSH_PUBLIC_KEY      - SSH public key
+#   DEPLOY_SSH_KNOWN_HOSTS     - Known hosts file
+#
+# ============================================================================
+# Usage Instructions
+# ============================================================================
+# 1. Copy this file to .penbox/secrect.yml
+# 2. Set environment variables for all ${...} placeholders
+# 3. Or use GitLab CI/CD variables for CI/CD pipelines
+# 4. For local development, create a .env file with:
+#
+#    PENBOX_SECRET_KEY=your-secret-key-here
+#    ABUSEIPDB_API_KEY=your-abuseipdb-key
+#    DISCORD_TOKEN=your-discord-token
+#    ...
+#
+# 5. NEVER commit actual secrets to version control!
+# 6. Add .env to .gitignore
+# 7. Use `git secrets` or similar tools to prevent secret leaks
+# ============================================================================

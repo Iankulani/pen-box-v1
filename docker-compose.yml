@@ -1,0 +1,80 @@
+# ============================================================================
+# pen-Box-v1 Docker Compose Configuration
+# ============================================================================
+version: '3.8'
+
+services:
+  penbox:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pen-box-v1:latest
+    container_name: penbox-app
+    hostname: penbox
+    
+    # Capabilities for network scanning
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    
+    # Network mode - host needed for full network visibility
+    network_mode: "host"
+    
+    # Environment variables
+    environment:
+      - TZ=UTC
+      - PYTHONUNBUFFERED=1
+      # Add your API keys here or use .env file
+      # - ABUSEIPDB_API_KEY=${ABUSEIPDB_API_KEY}
+      # - VIRUSTOTAL_API_KEY=${VIRUSTOTAL_API_KEY}
+      # - DISCORD_TOKEN=${DISCORD_TOKEN}
+    
+    # Environment file (uncomment if you have .env)
+    # env_file:
+    #   - .env
+    
+    # Volumes for persistent data
+    volumes:
+      - penbox_data:/app/.penbox
+      - penbox_reports:/app/penbox_reports
+      - penbox_temp:/app/penbox_temp
+    
+    # Ports (if webapp enabled)
+    ports:
+      - "8080:8080"
+    
+    # Command
+    command: ["--interactive"]
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  penbox_data:
+    driver: local
+  penbox_reports:
+    driver: local
+  penbox_temp:
+    driver: local
